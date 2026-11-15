@@ -47,7 +47,17 @@ public final class HuggleTubeServer {
         System.out.println("Local helper only. Close this window to stop HuggleTube.");
     }
 
+    private static boolean isExpectedHost(HttpExchange exchange) {
+        String host = exchange.getRequestHeaders().getFirst("Host");
+        return ("127.0.0.1:" + PORT).equals(host)
+                || ("localhost:" + PORT).equalsIgnoreCase(host);
+    }
+
     private static void health(HttpExchange exchange) throws IOException {
+        if (!isExpectedHost(exchange)) {
+            sendJson(exchange, 403, Map.of("error", "This local helper only accepts loopback requests."));
+            return;
+        }
         if (!"GET".equals(exchange.getRequestMethod())) {
             sendJson(exchange, 405, Map.of("error", "Use GET for this endpoint."));
             return;
@@ -56,6 +66,10 @@ public final class HuggleTubeServer {
     }
 
     private static void extract(HttpExchange exchange) throws IOException {
+        if (!isExpectedHost(exchange)) {
+            sendJson(exchange, 403, Map.of("error", "This local helper only accepts loopback requests."));
+            return;
+        }
         if (!"POST".equals(exchange.getRequestMethod())) {
             sendJson(exchange, 405, Map.of("error", "Use POST with a JSON body."));
             return;
@@ -145,6 +159,10 @@ public final class HuggleTubeServer {
     }
 
     private static void staticFile(HttpExchange exchange) throws IOException {
+        if (!isExpectedHost(exchange)) {
+            sendText(exchange, 403, "Loopback requests only", "text/plain; charset=utf-8");
+            return;
+        }
         if (!"GET".equals(exchange.getRequestMethod())) {
             sendText(exchange, 405, "Method not allowed", "text/plain; charset=utf-8");
             return;
