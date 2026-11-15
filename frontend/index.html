@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7e8f2">
+  <title>HuggleTube — your cozy video corner</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="HuggleTube home">
+        <span class="brand-mark">h<span>♥</span></span>
+        <span>huggle<span class="brand-light">tube</span></span>
+      </a>
+      <div class="side-label">YOUR SPACE</div>
+      <button class="nav-item active" id="homeNav"><span>⌂</span> Home</button>
+      <button class="nav-item" id="focusNav"><span>♡</span> Cozy mode</button>
+      <div class="side-card">
+        <div class="side-sparkle">✦</div>
+        <strong>Your own little corner.</strong>
+        <p>No account. No feeds tracking you. Just the video you choose.</p>
+      </div>
+      <div class="sidebar-bottom">
+        <span class="privacy-dot"></span>
+        <span>Local helper connected</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">A LITTLE PLACE TO PRESS PLAY</p>
+          <h1>Welcome to <span>HuggleTube</span></h1>
+        </div>
+        <div class="top-badge"><span class="privacy-dot"></span> Private by design</div>
+      </header>
+
+      <section class="search-panel">
+        <div class="search-copy">
+          <span class="tiny-label">LET'S WATCH SOMETHING</span>
+          <h2>What would you like to watch?</h2>
+          <p>Paste a YouTube video link and we'll get it ready.</p>
+        </div>
+        <form id="extractForm" class="url-form">
+          <label class="sr-only" for="videoUrl">YouTube video URL</label>
+          <span class="link-icon">↗</span>
+          <input id="videoUrl" type="url" placeholder="Paste a YouTube link here…" autocomplete="url" required>
+          <button id="playButton" type="submit"><span>▶</span> Play video</button>
+        </form>
+        <div class="form-hint"><span>✦</span> Extraction happens on this device using the official NewPipe Extractor.</div>
+      </section>
+
+      <section class="watch-layout">
+        <div class="player-column">
+          <div class="player-frame" id="playerFrame">
+            <video id="videoPlayer" controls playsinline preload="metadata"></video>
+            <div class="empty-player" id="emptyPlayer">
+              <div class="play-orbit"><span>▶</span></div>
+              <h3>Your next favorite video goes here</h3>
+              <p>Drop in a link above and get comfy.</p>
+            </div>
+            <div class="player-loading hidden" id="playerLoading"><span class="spinner"></span><b>Getting your video ready…</b></div>
+          </div>
+          <div class="video-details hidden" id="videoDetails">
+            <div class="video-heading">
+              <div><span class="tiny-label">NOW PLAYING</span><h2 id="videoTitle"></h2><p id="videoUploader"></p></div>
+              <span class="duration-pill" id="videoDuration"></span>
+            </div>
+            <div class="stream-row">
+              <label for="qualitySelect">Video quality</label>
+              <select id="qualitySelect"></select>
+            </div>
+          </div>
+        </div>
+
+        <aside class="right-column">
+          <div class="panel-card status-card">
+            <div class="panel-title"><span class="panel-icon">✿</span><h3>Huggle status</h3></div>
+            <div class="status-line"><span class="privacy-dot"></span><span id="connectionText">Checking local helper…</span></div>
+            <p>Your player and extractor run locally on your computer.</p>
+          </div>
+          <div class="panel-card tips-card">
+            <div class="panel-title"><span class="panel-icon">♡</span><h3>A little note</h3></div>
+            <p>HuggleTube doesn't use an account, analytics, or a hosted extraction service. YouTube and its media hosts still receive the network requests needed to fetch and play videos.</p>
+          </div>
+          <div class="panel-card" id="noticeCard">
+            <div class="panel-title"><span class="panel-icon">✦</span><h3>Messages</h3></div>
+            <p id="noticeText" aria-live="polite">Everything is ready when you are.</p>
+          </div>
+        </aside>
+      </section>
+      <footer>Made with a little extra love <span>♥</span> · HuggleTube is an independent community project.</footer>
+    </main>
+  </div>
+</body>
+</html>
