@@ -1,0 +1,30 @@
+plugins {
+    id 'application'
+}
+
+group = 'app.huggletube'
+version = '0.1.0'
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://jitpack.io' }
+}
+
+dependencies {
+    implementation 'com.github.teamnewpipe:NewPipeExtractor:v0.27.1'
+    implementation 'com.google.code.gson:gson:2.13.2'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+application {
+    mainClass = 'app.huggletube.HuggleTubeServer'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
