@@ -5,14 +5,21 @@ import org.schabi.newpipe.extractor.downloader.Request;
 import org.schabi.newpipe.extractor.downloader.Response;
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.InflaterInputStream;
 
 /** Small Java 17 HTTP downloader; no external HTTP service or telemetry. */
 public final class JdkDownloader extends Downloader {
@@ -31,7 +38,7 @@ public final class JdkDownloader extends Downloader {
             if (headers != null) {
                 headers.forEach((name, values) -> {
                     if (name == null || values == null) return;
-                    String lower = name.toLowerCase();
+                    String lower = name.toLowerCase(Locale.ROOT);
                     // These are controlled by java.net.http and cannot safely be overridden.
                     if (lower.equals("host") || lower.equals("content-length")
                             || lower.equals("connection") || lower.startsWith(":")) return;
@@ -47,13 +54,35 @@ public final class JdkDownloader extends Downloader {
                     ? HttpRequest.BodyPublishers.noBody()
                     : HttpRequest.BodyPublishers.ofByteArray(body));
 
-            HttpResponse<String> response = client.send(
-                    builder.build(), HttpResponse.BodyHandlers.ofString());
+            HttpResponse<byte[]> response = client.send(
+                    builder.build(), HttpResponse.BodyHandlers.ofByteArray());
+
+            Map<String, List<String>> responseHeaders = new HashMap<>(response.headers().map());
+            String encoding = response.headers().firstValue("Content-Encoding").orElse("")
+                    .toLowerCase(Locale.ROOT).trim();
+            byte[] responseBody = response.body();
+
+            if (encoding.equals("gzip") || encoding.equals("x-gzip")) {
+                responseBody = decompress(responseBody, true);
+                responseHeaders.remove("content-encoding");
+                responseHeaders.remove("Content-Encoding");
+                responseHeaders.remove("content-length");
+                responseHeaders.remove("Content-Length");
+            } else if (encoding.equals("deflate")) {
+                responseBody = decompress(responseBody, false);
+                responseHeaders.remove("content-encoding");
+                responseHeaders.remove("Content-Encoding");
+                responseHeaders.remove("content-length");
+                responseHeaders.remove("Content-Length");
+            } else if (!encoding.isEmpty() && !encoding.equals("identity")) {
+                throw new IOException("Unsupported response compression: " + encoding);
+            }
+
             return new Response(
                     response.statusCode(),
                     "",
-                    response.headers().map(),
-                    response.body(),
+                    responseHeaders,
+                    new String(responseBody, StandardCharsets.UTF_8),
                     response.uri().toString()
             );
         } catch (InterruptedException interrupted) {
@@ -61,6 +90,16 @@ public final class JdkDownloader extends Downloader {
             throw new IOException("The extraction request was interrupted.", interrupted);
         } catch (IllegalArgumentException invalidRequest) {
             throw new IOException("The extractor created an invalid HTTP request.", invalidRequest);
+        }
+    }
+
+    private static byte[] decompress(byte[] input, boolean gzip) throws IOException {
+        try (var stream = gzip
+                ? new GZIPInputStream(new ByteArrayInputStream(input))
+                : new InflaterInputStream(new ByteArrayInputStream(input));
+             var output = new ByteArrayOutputStream()) {
+            stream.transferTo(output);
+            return output.toByteArray();
         }
     }
 }
