@@ -41,7 +41,7 @@ public final class HuggleTubeServer {
         server.createContext("/api/extract", HuggleTubeServer::extract);
         server.createContext("/", HuggleTubeServer::staticFile);
         server.setExecutor(Executors.newFixedThreadPool(8));
-        Runtime.getRuntime().addShutdownHook(new Thread(server::stop));
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> server.stop(0)));
         server.start();
         System.out.println("HuggleTube is ready at http://127.0.0.1:" + PORT);
         System.out.println("Local helper only. Close this window to stop HuggleTube.");
